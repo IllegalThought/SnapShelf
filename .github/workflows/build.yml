@@ -1,0 +1,43 @@
+
+name: macOS Build
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Show development environment
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build SnapShelf
+        run: |
+          PROJECT=$(find . -name "SnapShelf.xcodeproj" -print -quit)
+
+          test -n "$PROJECT"
+
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme SnapShelf \
+            -configuration Release \
+            -destination "generic/platform=macOS" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
