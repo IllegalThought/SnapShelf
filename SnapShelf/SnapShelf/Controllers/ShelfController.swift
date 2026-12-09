@@ -73,23 +73,27 @@ final class ShelfController: NSObject, ObservableObject {
         hideGallery()
         hidePreview()
 
-        guard CGPreflightScreenCaptureAccess() else {
 
-            _ = CGRequestScreenCaptureAccess()
+        let hasPermission =
+            CGPreflightScreenCaptureAccess() ||
+            CGRequestScreenCaptureAccess()
+
+        guard hasPermission else {
 
             isCapturing = false
 
-            showAlert(
-                "Screen recording permission required",
-                message:
-                    "Enable SnapShelf under System Settings → " +
-                    "Privacy & Security → Screen & System Audio Recording. " +
-                    "Then quit if necessary and use the shortcut again."
-            )
+            lastError =
+                "Screen recording permission is required. " +
+                "Enable SnapShelf in System Settings, " +
+                "then quit and relaunch the application."
+
+            NSLog("SnapShelf: Screen recording access not granted.")
 
             quitIfIdle()
             return
         }
+
+        NSLog("SnapShelf: Screen recording access granted.")
 
         let url = storage.newFileURL()
 
