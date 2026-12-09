@@ -15,25 +15,31 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: xcode-27
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
 
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.2.app/Contents/Developer
+
       - name: Show development environment
         run: |
           xcodebuild -version
           swift --version
+          sw_vers
+
+      - name: Verify project configuration
+        run: |
+          ls -la SnapShelf/SnapShelf.xcodeproj
+          test -f SnapShelf/SnapShelf.xcodeproj/project.xcproj
 
       - name: Build SnapShelf
         run: |
-          PROJECT=$(find . -name "SnapShelf.xcodeproj" -print -quit)
-
-          test -n "$PROJECT"
-
           xcodebuild \
-            -project "$PROJECT" \
+            -project SnapShelf/SnapShelf.xcodeproj \
             -scheme SnapShelf \
             -configuration Release \
             -destination "generic/platform=macOS" \
