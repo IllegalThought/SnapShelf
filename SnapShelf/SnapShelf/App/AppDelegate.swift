@@ -1,43 +1,57 @@
+
 import AppKit
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
 
-    private var statusItem: NSStatusItem?
+    private var controller: ShelfController?
+
     private var pendingCapture = false
-    private var initialized = false
 
     func applicationDidFinishLaunching(
         _ notification: Notification
     ) {
+
         NSApp.setActivationPolicy(.accessory)
 
-        let item = NSStatusBar.system.statusItem(
-            withLength: NSStatusItem.variableLength
-        )
+        do {
 
-        item.button?.image = NSImage(
-            systemSymbolName: "camera.viewfinder",
-            accessibilityDescription: "SnapShelf"
-        )
+            let storage = try TemporaryStorage()
 
-        let menu = NSMenu()
+            try storage.cleanStaleFiles()
 
-        menu.addItem(
-            NSMenuItem(
-                title: "Quit SnapShelf",
-                action: #selector(NSApplication.terminate(_:)),
-                keyEquivalent: "q"
+            let shelf = ShelfController(
+                storage: storage
             )
-        )
 
-        item.menu = menu
-        statusItem = item
-        initialized = true
+            controller = shelf
 
-        if pendingCapture {
-            pendingCapture = false
-            handleCapture()
+            NSWorkspace.shared.notificationCenter
+                .addObserver(
+                    self,
+                    selector: #selector(handleWake(_:)),
+                    name: NSWorkspace.didWakeNotification,
+                    object: nil
+                )
+
+            if pendingCapture {
+
+                pendingCapture = false
+
+                shelf.requestCapture()
+
+            } else {
+
+                // Direct opening from Finder allows setup.
+                shelf.showGallery()
+            }
+
+        } catch {
+
+            let alert = NSAlert(error: error)
+            alert.runModal()
+
+            NSApp.terminate(nil)
         }
     }
 
@@ -45,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         _ application: NSApplication,
         open urls: [URL]
     ) {
+
         guard urls.contains(where: {
             $0.scheme == "snapshelf" &&
             $0.host == "capture"
@@ -52,15 +67,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        if initialized {
-            handleCapture()
+        if let controller {
+
+            controller.requestCapture()
+
         } else {
+
             pendingCapture = true
         }
     }
 
-    private func handleCapture() {
-        print("SnapShelf capture request received")
-        statusItem?.button?.title = " Ready"
+    @objc private func handleWake(
+        _ notification: Notification
+    ) {
+
+        controller?.expireScreenshots()
+    }
+
+    func applicationWillTerminate(
+        _ notification: Notification
+    ) {
+
+        NSWorkspace.shared.notificationCenter
+            .removeObserver(self)
+
+        controller?.cleanup()
     }
 }
