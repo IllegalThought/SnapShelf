@@ -6,11 +6,10 @@ struct ShelfView: View {
     @ObservedObject var controller: ShelfController
 
     private let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
+        GridItem(.fixed(112), spacing: 10),
+        GridItem(.fixed(112), spacing: 10),
+        GridItem(.fixed(112), spacing: 10)
     ]
-
     var body: some View {
 
         VStack(alignment: .leading, spacing: 12) {
@@ -169,6 +168,7 @@ struct ShelfView: View {
         }
     }
 
+    
     private func screenshotTile(
         _ item: ScreenshotItem
     ) -> some View {
@@ -179,10 +179,14 @@ struct ShelfView: View {
                 item: item,
                 controller: controller
             )
-            .frame(height: 76)
+            .frame(width: 98, height: 76)
+            .background(
+                Color.primary.opacity(0.04)
+            )
             .clipShape(
                 RoundedRectangle(cornerRadius: 6)
             )
+            .clipped()
 
             HStack {
 
@@ -191,13 +195,15 @@ struct ShelfView: View {
                 ) { context in
 
                     Text(
-                        item.remainingTime(at: context.date)
+                        item.remainingTime(
+                            at: context.date
+                        )
                     )
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
 
                 Button {
 
@@ -210,11 +216,15 @@ struct ShelfView: View {
                 }
                 .buttonStyle(.plain)
             }
+            .frame(width: 98)
         }
         .padding(7)
+        .frame(width: 112, height: 112)
         .background(
             Color.primary.opacity(0.05),
             in: RoundedRectangle(cornerRadius: 8)
         )
+        .clipped()
     }
+
 }

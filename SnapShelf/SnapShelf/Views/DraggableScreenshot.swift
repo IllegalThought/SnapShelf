@@ -12,11 +12,36 @@ struct DraggableScreenshot: NSViewRepresentable {
 
         let view = DragImageView()
 
+        view.imageScaling = .scaleProportionallyUpOrDown
+        view.imageAlignment = .alignCenter
+
+        view.setContentHuggingPriority(
+            .defaultLow,
+            for: .horizontal
+        )
+
+        view.setContentHuggingPriority(
+            .defaultLow,
+            for: .vertical
+        )
+
+        view.setContentCompressionResistancePriority(
+            .defaultLow,
+            for: .horizontal
+        )
+
+        view.setContentCompressionResistancePriority(
+            .defaultLow,
+            for: .vertical
+        )
+
+        view.wantsLayer = true
+        view.layer?.masksToBounds = true
+
         configure(view)
 
         return view
     }
-
     func updateNSView(
         _ nsView: DragImageView,
         context: Context
@@ -46,6 +71,13 @@ struct DraggableScreenshot: NSViewRepresentable {
 }
 
 final class DragImageView: NSImageView, NSDraggingSource {
+    
+    override var intrinsicContentSize: NSSize {
+        NSSize(
+            width: NSView.noIntrinsicMetric,
+            height: NSView.noIntrinsicMetric
+        )
+    }
 
     var item: ScreenshotItem?
 

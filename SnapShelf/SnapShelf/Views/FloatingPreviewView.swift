@@ -34,11 +34,14 @@ struct FloatingPreviewView: View {
                 item: item,
                 controller: controller
             )
-            .frame(height: 110)
+            .frame(width: 216, height: 110)
+            .background(
+                Color.primary.opacity(0.04)
+            )
             .clipShape(
                 RoundedRectangle(cornerRadius: 6)
             )
-
+            .clipped()
             HStack {
 
                 Text("Drag to use")
