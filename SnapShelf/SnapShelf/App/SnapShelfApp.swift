@@ -1,7 +1,14 @@
-//
-//  SnapShelfApp.swift
-//  SnapShelf
-//
-//  Created by Shiv Vashishth on 09/12/26.
-//
+import SwiftUI
 
+@main
+struct SnapShelfApp: App {
+
+    @NSApplicationDelegateAdaptor(AppDelegate.self)
+    private var appDelegate
+
+    var body: some Scene {
+        Settings {
+            EmptyView()
+        }
+    }
+}

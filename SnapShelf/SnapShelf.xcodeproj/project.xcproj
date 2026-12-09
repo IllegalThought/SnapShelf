@@ -11,7 +11,21 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "SnapShelf", "target-membership": [ "SnapShelf" ] },
+    {
+      "kind": "folder",
+      "path": "SnapShelf",
+      "target-membership": [
+        "SnapShelf",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "SnapShelf",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "SnapShelfTests", "target-membership": [ "SnapShelfTests" ] },
     { "kind": "folder", "path": "SnapShelfUITests", "target-membership": [ "SnapShelfUITests" ] },
     {
@@ -47,6 +61,7 @@
         "ENABLE_HARDENED_RUNTIME": "YES",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "SnapShelf/Info.plist",
         "INFOPLIST_KEY_LSUIElement": "YES",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "LD_RUNPATH_SEARCH_PATHS": [
